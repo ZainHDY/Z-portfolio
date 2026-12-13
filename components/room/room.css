@@ -335,3 +335,10 @@
 .room-root .pnl a.li{display:flex}
 .room-root .li small,.room-root .li b{display:block}
 .room-root .bm{cursor:pointer}
+
+.text-version{background:var(--paper);color:var(--body-text);border-top:1px solid var(--line);padding:28px 20px 44px;font:14px/1.7 var(--font-body)}
+.text-version>section{max-width:760px;margin:0 auto 18px}
+.text-version h2{font:600 11px var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.text-version ul{margin:0;padding-inline-start:18px}
+.text-version a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.text-version p{margin:0 0 8px}

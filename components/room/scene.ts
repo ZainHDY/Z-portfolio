@@ -56,7 +56,7 @@ export function buildRoomHtml(d: RoomData): string {
 
   const header = `<header class="top" ${attrs}>
   <div class="brand"><a class="mark" href="/${d.locale}">${esc(d.name)}<span>.</span></a><span class="eyebrow">${esc(t.portfolio)}</span></div>
-  <nav class="nv" aria-label="${esc(t.sectionsAria)}"><a href="#projects">${esc(t.nvProjects)}</a><a href="#about">${esc(t.nvAbout)}</a><a href="#resume">${esc(t.nvResume)}</a><a href="#contact">${esc(t.nvContact)}</a></nav>
+  <nav class="nv" aria-label="${esc(t.sectionsAria)}"><a href="#room-projects">${esc(t.nvProjects)}</a><a href="#room-about">${esc(t.nvAbout)}</a><a href="#room-docs">${esc(t.nvResume)}</a><a href="#room-phone">${esc(t.nvContact)}</a></nav>
   <div class="tb2"><a class="lang-sw" href="/${other}" hreflang="${other}" lang="${other}">${esc(t.langSwitch)}</a><button class="ico" id="snd" aria-label="${esc(t.sound)}" aria-pressed="true">${ic('sound')}</button><button class="ico" id="theme" aria-label="${esc(t.theme)}">${ic('moon')}</button></div>
 </header>`;
 
