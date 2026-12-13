@@ -32,6 +32,7 @@ export default defineType({
     localizedString('contactHeading', 'Contact Heading'),
     localizedText('contactBody', 'Contact Body', 2),
     localizedString('footerWink', 'Footer Tagline (optional)'),
+    defineField({ name: 'chessUsername', title: 'chess.com username', type: 'string', description: 'Shows your live rapid, blitz and bullet ratings on the laptop and phone.', validation: (Rule: any) => Rule.regex(/^[A-Za-z0-9_-]{3,25}$/, { name: 'chess.com username' }).warning() }),
     defineField({ name: 'frameImage', title: 'Office frame photo', type: 'image', options: { hotspot: true }, description: 'Shown inside the picture frame in the illustrated office. Falls back to the drawn silhouette.' }),
     localizedString('frameCaption', 'Office frame caption (a few words)'),
     defineField({

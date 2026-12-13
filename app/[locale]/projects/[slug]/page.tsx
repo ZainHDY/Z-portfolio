@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getProjectBySlug, getProjects, getSiteSettings, type Locale } from '@/lib/sanity/queries';
 import { isLocale, languageAlternates, personId, siteUrl, locales, clean } from '@/lib/seo';
-import Shell from '@/components/Shell';
+import ProjectShell from '@/components/room/ProjectShell';
 import { urlFor } from '@/lib/sanity/image';
 import { PortableText } from '@portabletext/react';
 import Link from 'next/link';
@@ -59,16 +59,16 @@ export default async function LocaleProjectPage({ params }: { params: { locale: 
     ],
   });
   return (
-    <Shell locale={locale} settings={settings}>
-      <section>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph).replace(/</g, '\\u003c') }} />
-        <Link className="back-link" href={`/${locale}#projects`}>{isAr ? '→ العودة إلى المشاريع' : '← Back to index'}</Link>
-        {project.image && <div className="thumb" style={{ marginBottom: 26 }}><Image src={urlFor(project.image).width(1200).height(700).url()} alt={project.title || ''} width={1200} height={700} style={{ width: '100%', height: 'auto' }} /></div>}
-        <div className="tag">{project.category?.title}</div>
-        <h1 style={{ fontFamily: isAr ? 'var(--font-arabic)' : 'var(--font-display)', fontWeight: 500, fontSize: 34, color: 'var(--ink)', margin: '10px 0 22px' }}>{project.title}</h1>
-        {project.link && <a className="btn-secondary" href={project.link} target="_blank" rel="noopener" style={{ marginBottom: 24 }}>{isAr ? 'زيارة ↗' : 'Visit ↗'}</a>}
+    <ProjectShell locale={locale} name={settings?.name || ''} altHref={`/${isAr ? 'en' : 'ar'}/projects/${params.slug}`}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph).replace(/</g, '\\u003c') }} />
+      <article className="pj">
+        <Link className="pj-back" href={`/${locale}#room-projects`}>{isAr ? '→ العودة إلى الغرفة' : '← Back to the room'}</Link>
+        {project.image && <div className="pj-frame"><Image src={urlFor(project.image).width(1200).height(700).url()} alt={project.title || ''} width={1200} height={700} priority /></div>}
+        {project.category?.title && <span className="pj-chip">{project.category.title}</span>}
+        <h1>{project.title}</h1>
+        {project.link && <a className="btn-p" href={project.link} target="_blank" rel="noopener noreferrer">{isAr ? 'زيارة ↗' : 'Visit ↗'}</a>}
         <div className="prose">{project.body ? <PortableText value={project.body} /> : <p>{project.summary}</p>}</div>
-      </section>
-    </Shell>
+      </article>
+    </ProjectShell>
   );
 }

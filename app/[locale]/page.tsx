@@ -7,6 +7,7 @@ import { isLocale, languageAlternates, personId, websiteId, siteUrl, clean } fro
 import { blocksToText, buildNotebook, initialsOf, type RoomData } from '@/lib/room';
 import { getStrings } from '@/components/room/strings';
 import Room from '@/components/room/Room';
+import { getChessStats } from '@/lib/chess';
 
 export async function generateMetadata({ params }: { params: { locale: string } }): Promise<Metadata> {
   const locale: Locale = isLocale(params.locale) ? params.locale : 'en';
@@ -30,6 +31,7 @@ export default async function LocaleHomePage({ params }: { params: { locale: str
   const [settings, projects, experience, notebook] = await Promise.all([
     getSiteSettings(locale), getProjects(locale), getExperience(locale), getNotebookPages(locale),
   ]);
+  const chess = await getChessStats(settings?.chessUsername);
   const t = getStrings(locale);
   const isAr = locale === 'ar';
   const tx = isAr
@@ -60,6 +62,7 @@ export default async function LocaleHomePage({ params }: { params: { locale: str
     bookmarks: settings?.bookmarks || [],
     posts: settings?.linkedinPosts || [],
     nb: buildNotebook(notebook || [], t.nbTitle, t.nbEmpty),
+    chess,
   };
 
   const graph = clean({

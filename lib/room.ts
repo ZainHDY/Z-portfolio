@@ -1,4 +1,5 @@
 import type { Locale } from '@/components/room/strings';
+import type { ChessStats } from '@/lib/chess';
 
 export type NbPage = { t: string; l: string[] };
 export type RoomData = {
@@ -20,6 +21,7 @@ export type RoomData = {
   bookmarks: { label: string; url: string }[];
   posts: { url: string; excerpt: string; date?: string }[];
   nb: NbPage[];
+  chess?: ChessStats | null;
 };
 
 const ESC: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };

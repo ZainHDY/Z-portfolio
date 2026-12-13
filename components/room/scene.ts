@@ -60,6 +60,14 @@ export function buildRoomHtml(d: RoomData): string {
   <div class="tb2"><a class="lang-sw" href="/${other}" hreflang="${other}" lang="${other}">${esc(t.langSwitch)}</a><button class="ico" id="snd" aria-label="${esc(t.sound)}" aria-pressed="true">${ic('sound')}</button><button class="ico" id="theme" aria-label="${esc(t.theme)}">${ic('moon')}</button></div>
 </header>`;
 
+  const c = d.chess;
+  const chessInfo = c
+    ? `<p class="mono-s">${esc(t.chessRatings)}</p><ul class="cr">${[['chessRapid', c.rapid], ['chessBlitz', c.blitz], ['chessBullet', c.bullet]]
+        .filter(([, v]) => v !== undefined)
+        .map(([k, v]) => `<li><b>${esc(v)}</b> ${esc((t as any)[k as string])}</li>`)
+        .join('')}</ul>${c.record ? `<p class="mono-s">${esc(t.chessRecord(c.record.win, c.record.loss, c.record.draw))}</p>` : ''}<a class="lnk" href="${esc(c.url)}" ${ext}>${esc(t.chessProfile)}</a>`
+    : `<p>${esc(t.chessUnset)}</p>`;
+
   // ---------- templates (panels) ----------
   const projectsT = `<template id="t-projects"><div class="pnl" ${attrs}><p class="mono-s">${esc(t.selectedWork)}</p>${
     d.projects.length
@@ -113,7 +121,7 @@ export function buildRoomHtml(d: RoomData): string {
   <span data-v="home" hidden></span>
   <div class="win" data-v="chess" hidden><div class="wt"><span>${esc(t.chess)}</span><button class="wx" data-go="home" aria-label="${esc(t.closeWin)}">×</button></div>
     <div class="wb"><div class="bd" id="bd" role="img" aria-label="${esc(t.boardAria)}"></div>
-      <div class="wi"><h3>${esc(t.chessTitle)}</h3><p>${esc(t.chessSoon)}</p></div></div></div>
+      <div class="wi"><h3>${esc(t.chessTitle)}</h3>${chessInfo}</div></div></div>
   <div class="win" data-v="browser" hidden><div class="wt"><span>${esc(t.browser)}</span><button class="wx" data-go="home" aria-label="${esc(t.closeWin)}">×</button></div>
     <div class="brb">${ic('globe')}<input class="bu" id="bu" type="text" dir="auto" placeholder="${esc(t.searchPh)}" aria-label="${esc(t.searchPh)}" autocomplete="off" spellcheck="false"><button class="btn-p" id="bgo" type="button">${esc(t.go)}</button></div>
     <div class="brp"><h3 style="margin:0 0 2px">${esc(t.start)}</h3><p class="mono-s">${esc(t.startSub)}</p>
@@ -141,7 +149,7 @@ export function buildRoomHtml(d: RoomData): string {
       <span class="pd" aria-hidden="true"><i style="background:var(--paper);color:var(--ink)">${ic('notion', 'width:30px;height:30px')}</i></span>
       <span class="pd" aria-hidden="true"><i style="background:var(--paper);color:var(--ink)">${ic('camera', 'width:30px;height:30px')}</i></span>
       <span class="pd" aria-hidden="true"><i style="background:var(--paper)">${OBSIDIAN_SVG}</i></span></div></div>
-  <div class="pap" data-v="chess" hidden><div class="pah"><button class="pb" data-go="home" aria-label="${esc(t.back)}">${isAr ? '›' : '‹'}</button><h3>${esc(t.chess)}</h3></div><p class="mono-s">${esc(t.chessTitle)}</p><div class="bd" role="img" aria-label="${esc(t.boardAria)}"></div><p style="margin:10px 0">${esc(t.chessSoon)}</p><a class="btn-p" href="#room-laptop">${esc(t.openLaptop)}</a></div>
+  <div class="pap" data-v="chess" hidden><div class="pah"><button class="pb" data-go="home" aria-label="${esc(t.back)}">${isAr ? '›' : '‹'}</button><h3>${esc(t.chess)}</h3></div><p class="mono-s">${esc(t.chessTitle)}</p><div class="bd" role="img" aria-label="${esc(t.boardAria)}"></div><div style="margin:10px 0">${chessInfo}</div><a class="btn-p" href="#room-laptop">${esc(t.openLaptop)}</a></div>
   <button class="pind" data-go="home" aria-label="${esc(t.home)}"></button>
   <div class="lock" id="plock" hidden><b id="plbig" style="font:500 56px/1 var(--font-display)"></b><div class="av2">${esc(d.initials)}</div>
     <input id="ppw" type="password" placeholder="${esc(t.password)}" autocomplete="off" aria-label="${esc(t.password)}"/><button class="btn-p" id="punl">${esc(t.unlock)}</button><button class="btn-s skip" style="color:#F3EFE4;border-color:rgba(243,239,228,.5);min-height:30px">${esc(t.skip)}</button>

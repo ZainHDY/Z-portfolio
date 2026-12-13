@@ -18,3 +18,6 @@ Sanity → manage.sanity.io → API → Webhooks → URL `https://YOUR-DOMAIN/ap
 
 ## The office room
 `components/room/` renders the illustrated office on the home page. Server-rendered markup (`scene.ts`), scoped styles (`room.css`), interaction script (`initRoom.ts`), strings in `strings.ts` (en + ar). All text comes from Sanity: Site Settings (frame photo/caption, bookmarks, LinkedIn posts), Notebook Pages, Projects, Experience. Real sections stay below the room (`#about #projects #resume #contact`) as the crawlable text.
+
+## Chess
+Set "chess.com username" in Site Settings. The laptop and phone chess apps then show your live rapid, blitz and bullet ratings (public chess.com API, cached 1 hour).

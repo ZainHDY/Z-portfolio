@@ -13,7 +13,7 @@ export async function getSiteSettings(locale: Locale = 'en') {
     "resumeIntro": ${localized('resumeIntro', locale)}, resumeFile{asset->{url}},
     profileImage, "profileImageUrl": profileImage.asset->url,
     brandMark{asset->{url}}, "brandMarkUrl": brandMark.asset->url,
-    email, linkedin, github, googleScholar, _updatedAt,
+    email, linkedin, github, googleScholar, chessUsername, _updatedAt,
     "frameImageUrl": frameImage.asset->url, "frameCaption": ${localized('frameCaption', locale)},
     "bookmarks": bookmarks[defined(url)]{"label": ${localized('label', locale)}, url},
     "linkedinPosts": linkedinPosts[defined(url)]{url, "excerpt": ${localized('excerpt', locale)}, date},
