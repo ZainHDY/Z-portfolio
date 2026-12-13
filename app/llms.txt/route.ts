@@ -1,9 +1,10 @@
 import { getProjects, getSiteSettings } from '@/lib/sanity/queries';
+import { blocksToText } from '@/lib/room';
+import { siteUrl } from '@/lib/seo';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
 export async function GET() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
   const [enSettings, arSettings, enProjects, arProjects] = await Promise.all([
     getSiteSettings('en'), getSiteSettings('ar'), getProjects('en'), getProjects('ar'),
   ]);
@@ -15,6 +16,9 @@ export async function GET() {
     '',
     '## English',
     '',
+    ...(blocksToText(enSettings?.aboutBio) ? [blocksToText(enSettings?.aboutBio), ''] : []),
+    ...[enSettings?.linkedin, enSettings?.github].filter(Boolean).map((u: string) => `- ${u}`),
+    '',
     `- [Home](${siteUrl}/en): ${enSettings?.heroLede || 'Professional profile, about, projects, experience, resume, and contact information.'}`,
     '',
     '### Projects',
@@ -23,6 +27,7 @@ export async function GET() {
     '',
     '## العربية',
     '',
+    ...(blocksToText(arSettings?.aboutBio) ? [blocksToText(arSettings?.aboutBio), ''] : []),
     `- [الرئيسية](${siteUrl}/ar): ${arSettings?.heroLede || 'الملف الشخصي والمشاريع والخبرة والسيرة الذاتية ومعلومات التواصل.'}`,
     '',
     '### المشاريع',

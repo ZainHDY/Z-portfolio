@@ -29,7 +29,11 @@ export function middleware(request: NextRequest) {
   }
 
   const hasLocale = locales.some((locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`));
-  if (hasLocale) return NextResponse.next();
+  if (hasLocale) {
+    const headers = new Headers(request.headers);
+    headers.set('x-locale', pathname.startsWith('/ar') ? 'ar' : 'en');
+    return NextResponse.next({ request: { headers } });
+  }
 
   const locale = detectLocale(request);
   const url = request.nextUrl.clone();
