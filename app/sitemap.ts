@@ -1,21 +1,29 @@
 import type { MetadataRoute } from 'next';
-import { getProjects } from '@/lib/sanity/queries';
+import { getProjects, getSiteSettings } from '@/lib/sanity/queries';
+import { languageAlternates, locales, siteUrl } from '@/lib/seo';
+
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-  const projects = await getProjects('en');
-
-  const entries: MetadataRoute.Sitemap = [
-    { url: `${siteUrl}/en`, changeFrequency: 'weekly', priority: 1 },
-    { url: `${siteUrl}/ar`, changeFrequency: 'weekly', priority: 1 },
-  ];
-
+  const [projects, settings] = await Promise.all([getProjects('en'), getSiteSettings('en')]);
+  const homeModified = settings?._updatedAt ? new Date(settings._updatedAt) : undefined;
+  const entries: MetadataRoute.Sitemap = locales.map((locale) => ({
+    url: `${siteUrl}/${locale}`,
+    lastModified: homeModified,
+    changeFrequency: 'weekly',
+    priority: 1,
+    alternates: { languages: languageAlternates() },
+  }));
   for (const project of projects) {
-    entries.push(
-      { url: `${siteUrl}/en/projects/${project.slug}`, changeFrequency: 'monthly', priority: 0.7 },
-      { url: `${siteUrl}/ar/projects/${project.slug}`, changeFrequency: 'monthly', priority: 0.7 },
-    );
+    for (const locale of locales) {
+      entries.push({
+        url: `${siteUrl}/${locale}/projects/${project.slug}`,
+        lastModified: project._updatedAt ? new Date(project._updatedAt) : undefined,
+        changeFrequency: 'monthly',
+        priority: 0.7,
+        alternates: { languages: languageAlternates(`/projects/${project.slug}`) },
+      });
+    }
   }
-
   return entries;
 }

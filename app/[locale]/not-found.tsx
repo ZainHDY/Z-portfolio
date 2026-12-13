@@ -1,9 +1,9 @@
 import Link from 'next/link';
+import { headers } from 'next/headers';
 import { urlFor } from '@/lib/sanity/image';
 import { client } from '@/lib/sanity/client';
 import type { Locale } from '@/lib/sanity/queries';
 
-const locales: Locale[] = ['en', 'ar'];
 
 async function getErrorPage(locale: Locale) {
   return client.fetch(`*[_type == "errorPage"][0]{
@@ -16,8 +16,8 @@ async function getErrorPage(locale: Locale) {
   }`, {}, { cache: 'no-store' });
 }
 
-export default async function NotFound({ params }: { params: { locale: string } }) {
-  const locale: Locale = locales.includes(params.locale as Locale) ? params.locale as Locale : 'en';
+export default async function NotFound() {
+  const locale: Locale = headers().get('x-locale') === 'ar' ? 'ar' : 'en';
   const page = await getErrorPage(locale);
   const isAr = locale === 'ar';
   const visualUrl = page?.visual ? urlFor(page.visual).width(900).height(900).fit('crop').url() : undefined;

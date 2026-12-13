@@ -32,6 +32,27 @@ export default defineType({
     localizedString('contactHeading', 'Contact Heading'),
     localizedText('contactBody', 'Contact Body', 2),
     localizedString('footerWink', 'Footer Tagline (optional)'),
+    defineField({ name: 'frameImage', title: 'Office frame photo', type: 'image', options: { hotspot: true }, description: 'Shown inside the picture frame in the illustrated office. Falls back to the drawn silhouette.' }),
+    localizedString('frameCaption', 'Office frame caption (a few words)'),
+    defineField({
+      name: 'bookmarks', title: 'Laptop browser bookmarks', type: 'array',
+      of: [{ type: 'object', name: 'bookmark', fields: [
+        { name: 'label', title: 'Label', type: 'localizedText', validation: (Rule: any) => Rule.required() },
+        { name: 'url', title: 'URL', type: 'url', validation: (Rule: any) => Rule.required().uri({ scheme: ['http', 'https'] }) },
+      ], preview: { select: { title: 'label.en', subtitle: 'url' } } }],
+    }),
+    defineField({
+      name: 'linkedinPosts', title: 'Corkboard: LinkedIn posts', type: 'array',
+      description: 'Paste the post URL and a short excerpt in each language. Newest first.',
+      of: [{ type: 'object', name: 'linkedinPost', fields: [
+        { name: 'url', title: 'Post URL', type: 'url', validation: (Rule: any) => Rule.required().uri({ scheme: ['https'] }) },
+        { name: 'excerpt', title: 'Excerpt', type: 'object', fields: [
+          { name: 'en', title: 'English', type: 'text', rows: 3 },
+          { name: 'ar', title: 'Arabic', type: 'text', rows: 3 },
+        ] },
+        { name: 'date', title: 'Date', type: 'date' },
+      ], preview: { select: { title: 'excerpt.en', subtitle: 'url' } } }],
+    }),
   ],
   preview: { select: { title: 'name.en', media: 'profileImage' } },
 });
