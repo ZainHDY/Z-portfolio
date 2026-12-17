@@ -77,9 +77,9 @@ export default async function LocaleHomePage({ params }: { params: { locale: str
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph).replace(/</g, '\\u003c') }} />
-      <section id="home" aria-label={name}>
+      <div id="home" role="region" aria-label={name}>
         <Room data={room} />
-      </section>
+      </div>
       <div className="text-version" dir={isAr ? 'rtl' : 'ltr'} lang={locale}>
         <section id="about" aria-labelledby="tv-about">
           <h2 id="tv-about">{tx.about}</h2>
