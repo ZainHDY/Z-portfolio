@@ -3,7 +3,7 @@ export type Locale = 'en' | 'ar';
 const en = {
   loc: 'en-US',
   names: { drawer: 'Drawer', notebook: 'Notebook', laptop: 'Laptop', phone: 'Phone', docs: 'Docs', board: 'Corkboard', projects: 'Projects', about: 'About' },
-  posts: 'Posts', catLabel: 'Cat',
+  posts: 'Posts', catLabel: 'Cat', lampLabel: 'Tilt the lamp (drag, or use the arrow keys)',
   portfolio: 'Portfolio', nvProjects: 'Projects', nvAbout: 'About', nvResume: 'Résumé', nvContact: 'Contact',
   sectionsAria: 'Sections', sound: 'Sound', soundOn: 'Sound on', soundOff: 'Sound off', theme: 'Toggle day or night', langSwitch: 'العربية',
   sceneAria: 'Illustrated office with a desk, laptop, lamp with a phone stand, documents, corkboard and a cat',
@@ -34,7 +34,7 @@ export type Strings = typeof en;
 const ar: Strings = {
   loc: 'ar-SY',
   names: { drawer: 'الدرج', notebook: 'الدفتر', laptop: 'الحاسوب', phone: 'الهاتف', docs: 'المستندات', board: 'لوحة الفلين', projects: 'المشاريع', about: 'نبذة' },
-  posts: 'منشورات', catLabel: 'القطة',
+  posts: 'منشورات', catLabel: 'القطة', lampLabel: 'أمِل المصباح (اسحب أو استخدم الأسهم)',
   portfolio: 'معرض الأعمال', nvProjects: 'المشاريع', nvAbout: 'نبذة', nvResume: 'الخبرة', nvContact: 'تواصل',
   sectionsAria: 'الأقسام', sound: 'الصوت', soundOn: 'الصوت يعمل', soundOff: 'الصوت متوقف', theme: 'التبديل بين النهار والليل', langSwitch: 'EN',
   sceneAria: 'مكتب مرسوم يضم طاولة وحاسوباً محمولاً ومصباحاً مع حامل هاتف ومستندات ولوحة فلين وقطة',

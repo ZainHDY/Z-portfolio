@@ -1,7 +1,7 @@
 import type { Locale } from '@/components/room/strings';
 import type { ChessStats } from '@/lib/chess';
 
-export type NbPage = { t: string; l: string[] };
+export type NbPage = { t: string; l: string[]; raw?: string };
 export type RoomData = {
   locale: Locale;
   name: string;
@@ -73,16 +73,10 @@ export function wrapLines(text: string, width = 22): string[] {
 
 /** Each Sanity notebook entry becomes one or more pages of at most 9 text lines. */
 export function buildNotebook(entries: { title?: string; text?: string }[], emptyTitle: string, emptyText: string): NbPage[] {
-  const pages: NbPage[] = [];
-  for (const e of entries) {
-    const lines = wrapLines(e.text || '');
-    const title = e.title || '';
-    if (!lines.length) { pages.push({ t: title, l: [] }); continue; }
-    for (let i = 0; i < lines.length; i += 9) {
-      pages.push({ t: i === 0 ? title : `${title} (${i / 9 + 1})`, l: lines.slice(i, i + 9) });
-    }
-  }
-  if (!pages.length) pages.push({ t: emptyTitle, l: wrapLines(emptyText) });
+  // One page per entry with the raw text. The browser wraps and paginates it by measured width (initRoom.ts),
+  // because character counts are wrong for Arabic and proportional fonts. `l` is the character-count fallback.
+  const pages: NbPage[] = entries.map((e) => ({ t: e.title || '', l: wrapLines(e.text || '').slice(0, 9), raw: e.text || '' }));
+  if (!pages.length) pages.push({ t: emptyTitle, l: wrapLines(emptyText).slice(0, 9), raw: emptyText });
   return pages;
 }
 

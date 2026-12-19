@@ -25,6 +25,7 @@ export function buildRoomHtml(d: RoomData): string {
     `<button class="hs" data-k="${k}" aria-hidden="true" tabindex="-1" data-b="${b}"><span class="chip">${ic(icon)}${esc(label)}</span></button>`;
   const hotspots = [
     hs('board', '560,69,250,150', 'pin', t.posts),
+    `<button class="hs lamp" id="lamp" type="button" role="slider" aria-label="${esc(t.lampLabel)}" aria-valuemin="-70" aria-valuemax="-14" aria-valuenow="-42" data-b="538,200,72,76"></button>`,
     hs('laptop', '245,261,225,123', 'laptop', t.names.laptop),
     hs('phone', '506,291,56,93', 'phone', t.names.phone),
     hs('notebook', '654,362,76,24', 'doc', t.names.notebook),
@@ -37,7 +38,7 @@ export function buildRoomHtml(d: RoomData): string {
 
   const objItem = (k: keyof typeof t.names, icon: string) =>
     `<li><button class="obj" data-k="${k}">${ic(icon)}<b>${esc(t.names[k])}</b><small>${esc(t.sub[k])}</small></button></li>`;
-  const objs = [objItem('projects', 'grid'), objItem('about', 'user'), objItem('laptop', 'laptop'), objItem('phone', 'phone'), objItem('notebook', 'doc'), objItem('docs', 'doc'), objItem('drawer', 'doc'), objItem('board', 'pin')].join('\n    ');
+  const objs = [objItem('about', 'user'), objItem('projects', 'grid'), objItem('board', 'pin'), objItem('notebook', 'doc'), objItem('laptop', 'laptop'), objItem('phone', 'phone'), objItem('docs', 'doc'), objItem('drawer', 'doc')].join('\n    ');
 
   const scene = `<div class="scene">
     ${svg}
