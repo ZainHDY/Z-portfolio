@@ -3,7 +3,7 @@
 // Interaction layer ported from the office mock v0.11 (same logic, scoped to .room-root, cleanup-safe, localized).
 import { getStrings } from './strings';
 
-export type NbPage = { t: string; l: string[] };
+export type NbPage = { t: string; l: string[]; raw?: string };
 export type RoomConfig = { locale: 'en' | 'ar'; nb: NbPage[] };
 
 export function initRoom(cfg: RoomConfig): () => void {
@@ -57,8 +57,24 @@ function show(k){opener=opener||document.activeElement;$('#o-drawer').classList.
   if(k==='laptop'||k==='phone'||k==='drawer'||k==='notebook'||k==='about'){ui.hidden=true;if(k==='drawer'||k==='notebook'||k==='about')setTimeout(()=>xb.focus({preventScroll:true}),rm()?0:420);else foc(k);return}
   ui.setAttribute('aria-label',T[k]);body.replaceChildren($('#t-'+k).content.cloneNode(true));ui.hidden=false;ui.focus({preventScroll:true})}
 function hide(){clearTimeout(zT);$('#o-drawer').classList.remove('open');$('#o-notebook').classList.remove('open');sheetClose();ui.hidden=true;xb.hidden=true;sc.classList.remove('zoom');delete sc.dataset.z;lscr.inert=true;pscr.inert=true;if(opener&&opener.isConnected)opener.focus({preventScroll:true});opener=null}
-const NB=cfg.nb;let nbi=0;
+let NB=cfg.nb;let nbi=0;
+// Wrap notebook text by measured width in the real font (Arabic and English), 9 lines per page.
+function nbPaginate(src){const m=document.createElement('span');m.className='nbx';m.setAttribute('aria-hidden','true');m.style.cssText='position:absolute;visibility:hidden;white-space:pre;left:-9999px;top:0;fill:none';if(RT)m.dir='rtl';R.appendChild(m);
+  const W=162,cache=new Map(),w=s=>{let v=cache.get(s);if(v==null){m.textContent=s;v=m.getBoundingClientRect().width;cache.set(s,v)}return v};
+  try{if(!(w('MMMMMMMMMM')>0))return src;const out=[];
+  for(const p of src){if(p.raw==null){out.push(p);continue}
+    const lines=[];for(const para of String(p.raw).split(/\n/)){if(!para.trim()){lines.push('');continue}
+      let line='';for(let word of para.trim().split(/\s+/)){
+        while(w(word)>W&&Array.from(word).length>1){const ch=Array.from(word);let k=1;while(k<ch.length&&w(ch.slice(0,k+1).join(''))<=W)k++;if(line){lines.push(line);line=''}lines.push(ch.slice(0,k).join(''));word=ch.slice(k).join('')}
+        if(!line)line=word;else if(w(line+' '+word)<=W)line+=' '+word;else{lines.push(line);line=word}}
+      if(line)lines.push(line)}
+    while(lines.length&&lines[lines.length-1]==='')lines.pop();
+    if(!lines.length){out.push({t:p.t,l:[]});continue}
+    for(let i=0;i<lines.length;i+=9)out.push({t:i===0?p.t:p.t+' ('+(i/9+1)+')',l:lines.slice(i,i+9)})}
+  return out}finally{m.remove()}}
+NB=nbPaginate(cfg.nb);
 function nbDraw(){const N='http://www.w3.org/2000/svg',mk=(g,tag,at,tx)=>{const e=document.createElementNS(N,tag);for(const k in at)e.setAttribute(k,at[k]);if(tx!=null)e.textContent=tx;g.appendChild(e)};[['#nbL',0],['#nbR',1]].forEach(([q,o])=>{const g=$(q),n=nbi*2+o,p=NB[n];g.replaceChildren();if(!p)return;for(let i=0;i<10;i++)mk(g,'line',{x1:-1,x2:166,y1:20+i*20,y2:20+i*20,stroke:'#1F7A5C','stroke-opacity':.18,'stroke-width':.8});mk(g,'text',RT?{x:166,y:16,class:'nbt',direction:'rtl'}:{y:16,class:'nbt'},p.t);p.l.slice(0,9).forEach((s,i)=>mk(g,'text',RT?{x:166,y:36+i*20,class:'nbx',direction:'rtl'}:{y:36+i*20,class:'nbx'},s));mk(g,'text',{x:82,y:236,'text-anchor':'middle',class:'nbf'},L10.nbFoot(n+1,Math.min(10,p.l.length+1)))});$('#nbn').textContent=L10.nbPages(nbi*2+1,Math.min(NB.length,nbi*2+2),NB.length);$('#nbprev').disabled=nbi===0;$('#nbnext').disabled=(nbi+1)*2>=NB.length}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{NB=nbPaginate(cfg.nb);nbi=Math.min(nbi,Math.max(0,Math.ceil(NB.length/2)-1));if($('#nbn'))nbDraw()});
 const nbGo=d=>{nbi=Math.min(Math.ceil(NB.length/2)-1,Math.max(0,nbi+d));nbDraw()};$('#nbprev').onclick=()=>nbGo(-1);$('#nbnext').onclick=()=>nbGo(1);addEventListener('keydown',e=>{if(sc.dataset.z==='notebook'){if(e.key==='ArrowRight')nbGo(1);if(e.key==='ArrowLeft')nbGo(-1)}});nbDraw();
 const hk=()=>{const h=location.hash.slice(1);return h.indexOf('room-')===0?h.slice(5):''};
 function route(){const k=hk();if(T[k])show(k);else if(zoomed())hide()}
@@ -100,6 +116,20 @@ function board(){
     rows.forEach((r,y)=>{let x=0;for(const c of r){if(/\d/.test(c)){for(let i=0;i<+c;i++)out.push(sq(x++,y,''))}else out.push(sq(x++,y,P[c]))}});
     bd.replaceChildren(...out)})
 }
+// Lamp: drag the shade (or use arrow keys) to tilt it; the beam and the light pool follow.
+const lamp=$('#lamp'),lHead=$('#lamp-head'),lBeam=$('#lamp-beam'),lPool=$('#lamp-pool'),lBulb=$('#lamp-bulb');let la=-42,lOff=0,ld=false;
+function lampSet(a){la=Math.max(-70,Math.min(-14,a));const dl=la+42,r=Math.PI/180,rot=(x,y)=>{const c=Math.cos(dl*r),s=Math.sin(dl*r),dx=x-554,dy=y-258;return[554+dx*c-dy*s,258+dx*s+dy*c]};
+  const A=rot(562,268),B=rot(590,243),dA=(Math.atan2(114,86)/r+dl)*r,dB=(Math.atan2(139,138)/r+dl)*r,dm=(dA+dB)/2;
+  const end=(P,d)=>{const l=Math.min(260,(382-P[1])/Math.sin(d));return[P[0]+Math.cos(d)*l,P[1]+Math.sin(d)*l]},EA=end(A,dA),EB=end(B,dB),f=n=>n.toFixed(1);
+  lHead.setAttribute('transform','rotate('+la+' 554 258)');lBulb.setAttribute('transform','rotate('+la+' 554 258)');
+  lBeam.setAttribute('d','M'+f(A[0])+' '+f(A[1])+'L'+f(B[0])+' '+f(B[1])+'L'+f(EB[0])+' '+f(EB[1])+'L'+f(EA[0])+' '+f(EA[1])+'z');
+  const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;lPool.setAttribute('cx',f(Math.max(250,Math.min(800,mx+Math.cos(dm)*(382-my)/Math.sin(dm)))));
+  lamp.setAttribute('aria-valuenow',Math.round(la))}
+const lAng=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return Math.atan2(q.y-258,q.x-554)*180/Math.PI};
+lamp.addEventListener('pointerdown',e=>{ld=true;lOff=la-lAng(e);try{lamp.setPointerCapture(e.pointerId)}catch(x){}lamp.classList.add('drag')});
+lamp.addEventListener('pointermove',e=>{if(ld)lampSet(lAng(e)+lOff)});
+const lEnd=()=>{ld=false;lamp.classList.remove('drag')};lamp.addEventListener('pointerup',lEnd);lamp.addEventListener('pointercancel',lEnd);
+lamp.addEventListener('keydown',e=>{const k=e.key;if(k==='ArrowUp'||k==='ArrowLeft'){e.preventDefault();lampSet(la-4)}else if(k==='ArrowDown'||k==='ArrowRight'){e.preventDefault();lampSet(la+4)}});
 let manual=false;try{const t0=localStorage.getItem('th');manual=!!t0;root.dataset.theme=t0||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){}
 const S=[[0,'#060B22','#16254F',1],[5,'#121C4A','#3A4F8C',1],[6.6,'#6C8FC7','#F7A35C',.2],[8,'#8EC5F0','#FCE9C0',0],[12,'#6FB6EA','#D8EEFA',0],[16,'#8EC5F0','#FBE3B0',0],[18,'#5B6FB5','#F28C52',0],[19.3,'#1F2F66','#5A6FB0',.5],[21,'#0A1233','#1B2B5C',1],[24,'#060B22','#16254F',1]];
 const hx=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16)),mix=(a,b,t)=>'rgb('+hx(a).map((v,i)=>Math.round(v+(hx(b)[i]-v)*t)).join()+')';
